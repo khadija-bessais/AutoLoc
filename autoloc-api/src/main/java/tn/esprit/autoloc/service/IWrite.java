@@ -1,8 +1,9 @@
-// IWrite.java
 package tn.esprit.autoloc.service;
 
-public interface IWrite<T, ID> {
+public interface IWrite<T, I> {
     T create(T entity);
-    T update(ID id, T entity);
-    void deleteById(ID id);
+
+    T update(I id, T entity);
+
+    void deleteById(I id);
 }

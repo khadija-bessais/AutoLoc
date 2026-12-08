@@ -6,9 +6,16 @@ import org.springframework.stereotype.Service;
 import tn.esprit.autoloc.domain.Contrat;
 import tn.esprit.autoloc.repository.IContratRepository;
 
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.List;
+
 @Service
 @RequiredArgsConstructor
 public class ContratServiceImpl extends GenericServiceImpl<Contrat, Long> implements IContratService {
+
+    private static final String ENTITY_NAME = "Contrat";
+    private static final ZoneId TIME_ZONE = ZoneId.of("Africa/Tunis");
 
     private final IContratRepository contratRepository;
 
@@ -19,12 +26,12 @@ public class ContratServiceImpl extends GenericServiceImpl<Contrat, Long> implem
 
     @Override
     protected String getEntityName() {
-        return "Contrat";
+        return ENTITY_NAME;
     }
 
     @Override
     protected Long getId(Contrat entity) {
-        return entity.getIdContrat();
+        return entity != null ? entity.getIdContrat() : null;
     }
 
     @Override
@@ -41,5 +48,11 @@ public class ContratServiceImpl extends GenericServiceImpl<Contrat, Long> implem
         if (entity.getDateSignature() == null) return false;
         if (entity.getMontantTotal() == null) return false;
         return true;
+    }
+
+    @Override
+    public List<Contrat> findContratsAnneeEnCours() {
+        int currentYear = LocalDate.now(TIME_ZONE).getYear();
+        return contratRepository.findByAnneeSignature(currentYear);
     }
 }
