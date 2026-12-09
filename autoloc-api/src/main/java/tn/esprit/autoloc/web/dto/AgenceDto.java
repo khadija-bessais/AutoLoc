@@ -1,3 +1,4 @@
+
 package tn.esprit.autoloc.web.dto;
 
 import jakarta.validation.Valid;
@@ -38,6 +39,8 @@ public class AgenceDto {
 
     @Min(value = 0, message = "L'effectif ne peut pas être négatif.")
     private Integer effectif;
+
+    private Integer nbEmployes;
 
     private List<@Valid EmployeDto> employes;
 }

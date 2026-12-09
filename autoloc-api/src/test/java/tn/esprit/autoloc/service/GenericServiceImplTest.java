@@ -38,15 +38,25 @@ class GenericServiceImplTest {
 
     @Test
     void create_rejectsIdentifier() {
-        assertThrows(IllegalArgumentException.class,
-                () -> service.create(new TestEntity(1L, "valid")));
+        TestEntity entity = new TestEntity(1L, "valid");
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> service.create(entity)
+        );
+
         verify(repository, never()).save(any());
     }
 
     @Test
     void create_rejectsInvalidEntity() {
-        assertThrows(IllegalArgumentException.class,
-                () -> service.create(new TestEntity(null, "")));
+        TestEntity entity = new TestEntity(null, "");
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> service.create(entity)
+        );
+
         verify(repository, never()).save(any());
     }
 
@@ -90,8 +100,13 @@ class GenericServiceImplTest {
         TestEntity existing = new TestEntity(1L, "old");
         when(repository.findById(1L)).thenReturn(Optional.of(existing));
 
-        assertThrows(IllegalArgumentException.class,
-                () -> service.update(1L, new TestEntity(1L, "")));
+        TestEntity entity = new TestEntity(1L, "");
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> service.update(1L, entity)
+        );
+
         verify(repository, never()).save(any());
     }
 

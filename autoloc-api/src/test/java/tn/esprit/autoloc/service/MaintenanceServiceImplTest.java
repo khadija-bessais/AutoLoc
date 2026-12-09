@@ -43,8 +43,12 @@ class MaintenanceServiceImplTest {
         assertSame(m, service.create(m));
         Maintenance withId = valid(); withId.setIdMaintenance(1L);
         assertThrows(IllegalArgumentException.class, () -> service.create(withId));
-        assertThrows(IllegalArgumentException.class, () -> service.create(validMaintenanceWithNegativeCost()));
-    }
+        Maintenance maintenance = validMaintenanceWithNegativeCost();
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> service.create(maintenance)
+        );    }
 
     private Maintenance validMaintenanceWithNegativeCost() { Maintenance m = valid(); m.setCout(-5.0); return m; }
 

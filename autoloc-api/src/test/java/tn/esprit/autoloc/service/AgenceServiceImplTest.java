@@ -68,8 +68,12 @@ class AgenceServiceImplTest {
         assertEquals(1L, changes.getIdAgence());
 
         when(repository.findById(99L)).thenReturn(Optional.empty());
-        assertThrows(ResourceNotFoundException.class, () -> service.update(99L, validAgence()));
-    }
+        Agence agence = validAgence();
+
+        assertThrows(
+                ResourceNotFoundException.class,
+                () -> service.update(99L, agence)
+        );    }
 
     @Test void updateRejectsNullAndInvalidData() {
         assertThrows(IllegalArgumentException.class, () -> service.update(1L, null));
@@ -155,4 +159,10 @@ class AgenceServiceImplTest {
         when(repository.findAgencesWithVehiculeCount()).thenReturn(counts);
         assertEquals(counts, service.findAgencesWithVehiculeCount());
     }
+
+    @Test
+    void verifierEffectifsGeneratesReportHeader() {
+        assertDoesNotThrow(() -> service.checkEffectifs());
+    }
+
 }

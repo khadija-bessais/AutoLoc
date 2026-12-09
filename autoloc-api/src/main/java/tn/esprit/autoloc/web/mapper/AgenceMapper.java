@@ -1,3 +1,4 @@
+
 package tn.esprit.autoloc.web.mapper;
 
 import org.mapstruct.InjectionStrategy;
@@ -15,6 +16,10 @@ import java.util.List;
 )
 public interface AgenceMapper {
 
+    @Mapping(
+            target = "nbEmployes",
+            expression = "java(agence.getEmployes() == null ? 0 : agence.getEmployes().size())"
+    )
     AgenceDto toDto(Agence agence);
 
     @Mapping(target = "vehicules", ignore = true)

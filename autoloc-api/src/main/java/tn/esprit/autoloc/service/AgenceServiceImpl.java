@@ -11,17 +11,19 @@ import tn.esprit.autoloc.domain.Employe;
 import tn.esprit.autoloc.domain.Vehicule;
 import tn.esprit.autoloc.exception.MultipleChoicesException;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
-import tn.esprit.autoloc.io.AffichageConsole;
-import tn.esprit.autoloc.io.Rapport;
-import tn.esprit.autoloc.io.RapportFactory;
+import tn.esprit.autoloc.io.AgenceReporterFactory;
+import tn.esprit.autoloc.io.IAgenceReporter;
+import tn.esprit.autoloc.io.ReportBehavior;
+import tn.esprit.autoloc.io.ReportType;
 import tn.esprit.autoloc.repository.IAgenceRepository;
 import tn.esprit.autoloc.repository.dto.AgenceVehiculeCountDto;
+
+import tn.esprit.autoloc.repository.IAgenceRepository.AgenceEffectifProjection;
 
 import java.util.List;
 
 @Service
 @Primary
-@AffichageConsole
 public class AgenceServiceImpl extends GenericServiceImpl<Agence, Long>
         implements IAgenceService, IAgenceSimulationService {
 
@@ -30,7 +32,6 @@ public class AgenceServiceImpl extends GenericServiceImpl<Agence, Long>
     private final IAgenceRepository agenceRepository;
     private final IVehiculeService vehiculeService;
     private final IEmployeService employeService;
-    private final Rapport rapport = RapportFactory.creer(AgenceServiceImpl.class);
 
     public AgenceServiceImpl(IAgenceRepository agenceRepository,
                              IVehiculeService vehiculeService,
@@ -61,6 +62,7 @@ public class AgenceServiceImpl extends GenericServiceImpl<Agence, Long>
         target.setAdresse(source.getAdresse());
         target.setTelephone(source.getTelephone());
         target.setVille(source.getVille());
+        target.setEffectif(source.getEffectif());
     }
 
     @Override
@@ -99,6 +101,7 @@ public class AgenceServiceImpl extends GenericServiceImpl<Agence, Long>
         existingAgence.setAdresse(agence.getAdresse());
         existingAgence.setTelephone(agence.getTelephone());
         existingAgence.setVille(agence.getVille());
+        existingAgence.setEffectif(agence.getEffectif());
 
         return agenceRepository.save(existingAgence);
     }
@@ -126,9 +129,7 @@ public class AgenceServiceImpl extends GenericServiceImpl<Agence, Long>
         if (entity.getNom() == null || entity.getNom().trim().isEmpty()) return false;
         if (entity.getAdresse() == null || entity.getAdresse().trim().isEmpty()) return false;
         if (entity.getTelephone() == null || entity.getTelephone().trim().isEmpty()) return false;
-        if (entity.getVille() == null || entity.getVille().trim().isEmpty()) return false;
-
-        return true;
+        return entity.getVille() != null && !entity.getVille().trim().isEmpty();
     }
 
     @Override
@@ -140,14 +141,22 @@ public class AgenceServiceImpl extends GenericServiceImpl<Agence, Long>
     }
 
     @Override
+    @ReportBehavior(type = ReportType.STRING)
     public String simuler(Agence agence, int nbJours, VehiculeOffre offre) {
+
         double total = 0;
 
         for (Vehicule vehicule : agence.getVehicules()) {
             total += vehiculeService.calculTarif(vehicule, nbJours, offre);
         }
 
-        return rapport.generer(agence, total);
+        IAgenceReporter reporter = AgenceReporterFactory.createReport(this);
+
+        reporter.putHeader("========== RAPPORT DE SIMULATION ==========\n");
+        reporter.putTarif("Agence : " + agence.getNom() + "\n");
+        reporter.putTarif("Tarif total : " + total + " DT\n");
+
+        return reporter.getString();
     }
 
     @Override
@@ -202,4 +211,47 @@ public class AgenceServiceImpl extends GenericServiceImpl<Agence, Long>
     public List<AgenceVehiculeCountDto> findAgencesWithVehiculeCount() {
         return agenceRepository.findAgencesWithVehiculeCount();
     }
+
+
+    @Override
+    @Transactional(readOnly = true)
+    @ReportBehavior(type = ReportType.LOGGER)
+    public void checkEffectifs() {
+
+        IAgenceReporter reporter = AgenceReporterFactory.createReport(this);
+
+        reporter.putHeader(
+                "verification de l'effectif en cours ...."
+        );
+
+        List<AgenceEffectifProjection> agences =
+                agenceRepository.findAllWithEmployeeCount();
+
+        for (AgenceEffectifProjection agence : agences) {
+
+            reporter.putEffectif(
+                    "Agence : " + agence.getNom()
+                            + " | Effectif prévu : " + agence.getEffectif()
+                            + " | Nombre d'employés : " + agence.getNbEmployes()
+            );
+
+            if (agence.getEffectif() == null ||
+                    agence.getNbEmployes() == null ||
+                    agence.getEffectif().longValue() != agence.getNbEmployes()) {
+
+                reporter.putEffectif(
+                        "ATTENTION : Incohérence détectée pour l'agence "
+                                + agence.getNom()
+                );
+
+            } else {
+
+                reporter.putEffectif(
+                        "Effectif conforme pour l'agence " + agence.getNom()
+                );
+            }
+        }
+    }
+
+
 }

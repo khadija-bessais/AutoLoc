@@ -36,8 +36,10 @@ class EquipementServiceImplTest {
     @Test void createRejectsIdAndInvalidData() {
         Equipement e = valid(); e.setIdEquipement(1L);
         assertThrows(IllegalArgumentException.class, () -> service.create(e));
-        assertThrows(IllegalArgumentException.class, () -> service.create(new Equipement()));
-    }
+        Equipement equipement = new Equipement();
+
+        assertThrows(IllegalArgumentException.class,
+                () -> service.create(equipement));    }
 
     @Test void findByIdAndFindAllNotFound() {
         Equipement e = valid(); e.setIdEquipement(1L);

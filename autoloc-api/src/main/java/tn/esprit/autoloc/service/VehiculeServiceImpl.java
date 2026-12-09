@@ -67,8 +67,7 @@ public class VehiculeServiceImpl extends GenericServiceImpl<Vehicule, Long> impl
         if (entity == null) return false;
         if (Utils.isNotEmpty(entity.getImmatriculation())) return false;
         if (Utils.isNotEmpty(entity.getMarque())) return false;
-        if (entity.getTarifJournalier() == null || entity.getTarifJournalier() <= 0) return false;
-        return true;
+        return entity.getTarifJournalier() != null && entity.getTarifJournalier() > 0;
     }
 
     @Override

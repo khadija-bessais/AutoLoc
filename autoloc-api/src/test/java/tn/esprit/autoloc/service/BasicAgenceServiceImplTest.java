@@ -67,11 +67,13 @@ class BasicAgenceServiceImplTest {
     @Test void findUpdateDeleteAndHasVehiculesHandleMissingEntities() {
         when(repository.findById(99L)).thenReturn(Optional.empty());
         assertThrows(ResourceNotFoundException.class, () -> service.findById(99L));
-        assertThrows(ResourceNotFoundException.class, () -> service.update(99L, validAgence()));
-        when(repository.existsById(99L)).thenReturn(false);
+        Agence agence = validAgence();
+
+        assertThrows(ResourceNotFoundException.class,
+                () -> service.update(99L, agence));        when(repository.existsById(99L)).thenReturn(false);
         assertThrows(ResourceNotFoundException.class, () -> service.deleteById(99L));
 
-        Agence agence = validAgence(); agence.setIdAgence(1L); agence.setVehicules(List.of(new Vehicule()));
+        agence.setIdAgence(1L); agence.setVehicules(List.of(new Vehicule()));
         when(repository.findById(1L)).thenReturn(Optional.of(agence));
         assertTrue(service.hasVehicules(1L));
     }
